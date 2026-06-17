@@ -89,6 +89,7 @@ PAGER KEYS:
     y                    Copy selected link URL to clipboard
     /                    Search in document
     n / N                Next / prev match
+    S                    Section outline
     Esc / q              Back to browser");
 }
 
@@ -1390,7 +1391,7 @@ impl App {
                 style::PrintStyledContent("  n next • N prev • esc clear".with(DIM)))?;
         } else {
             let link_hint = if !self.pager_links.is_empty() { " • tab links" } else { "" };
-            let sec_hint = if !self.pager_sections.is_empty() { " • [/] sections • S outline" } else { "" };
+            let sec_hint = if !self.pager_sections.is_empty() { " • S sections" } else { "" };
             queue!(out, style::PrintStyledContent(
                 format!("  j/k scroll • / search • q back  {}%{}{}", pct, link_hint, sec_hint).with(DIM)))?;
         }
@@ -1492,7 +1493,6 @@ impl App {
             ("Tab / Shift-Tab", "next / prev link"),
             ("Enter", "open focused link in browser"),
             ("y", "copy focused link URL"),
-            ("] / [", "next / prev section"),
             ("S", "section outline"),
             ("Esc / q", "clear search / back"),
         ];
@@ -1588,8 +1588,6 @@ impl App {
                     }
                     KeyCode::Char('n') => self.pager_next_match(),
                     KeyCode::Char('N') => self.pager_prev_match(),
-                    KeyCode::Char(']') => self.section_next(),
-                    KeyCode::Char('[') => self.section_prev(),
                     KeyCode::Char('S') => self.enter_outline(),
                     KeyCode::Char('J') => { self.pager_scroll = (self.pager_scroll + 5).min(max); }
                     KeyCode::Char('K') => { self.pager_scroll = self.pager_scroll.saturating_sub(5); }
